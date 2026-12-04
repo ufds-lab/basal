@@ -90,6 +90,7 @@ fit.basal_spec <- function(
     ncores = ncores
   )
 
+  og_engine = engine
   if (is.null(engine)) {
     engine <- select_engine(spec)
     spec <- validate_engine(engine, spec)
@@ -142,7 +143,7 @@ fit.basal_spec <- function(
       burn_in = burn_in,
       seed = seed,
       thin = thin,
-      engine = engine,
+      engine = og_engine,
       ncores = ncores,
       nthreads = nthreads,
       ...

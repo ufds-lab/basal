@@ -20,14 +20,14 @@ get_many_specs <- function() {
     formula = ~ ppt + (1 | county),
     level = NULL
   )
-
+  
   manual_args <- list(
     response_name = "biomass",
     auxiliary_variables = "ppt"
   )
 
   for (args in list(custom_args, custom_args2, custom_args3, manual_args)) {
-    for (model_type in c("custom", "BHF", "FH")) {
+    for (model_type in c("mixed", "BHF", "FH", "linear")) {
       for (domain_name in list(NULL, "county")) {
         for (transform in list(
           NULL,
@@ -73,10 +73,16 @@ get_many_specs <- function() {
                            (model_type == "FH" && level == "unit"))) {
                     expecting_error <- TRUE
                   }
-                  if (model_type == "custom") {
+                  if (model_type == "mixed") {
                     if (is.null(args$formula)) {
                       expecting_error <- TRUE
                     } else if (!is.null(domain_name) && is.null(DRV)) {
+                      expecting_error <- TRUE
+                    }
+                  } else if (model_type == "linear") {
+                    if (is.null(args$formula)) {
+                      expecting_error <- TRUE
+                    } else if (is.null(DRV) && !is.null(domain_name)) {
                       expecting_error <- TRUE
                     }
                   } else {

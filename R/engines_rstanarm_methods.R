@@ -1,7 +1,7 @@
 #' @title The \code{rstanarm} engine
 #' @description
 #' The \code{rstanarm} engine allows for fitting standard unit-level models.
-#' It allows both custom and BHF models.
+#' It allows linear, mixed-effects and BHF models.
 #'
 #' @return Object of class \code{basal_engine}.
 #' @export
@@ -12,7 +12,7 @@ engine_rstanarm <- function() {
 
   engine$formula_types <- c("formula")
   engine$level <- c("unit")
-  engine$model <- c("custom", "BHF")
+  engine$model <- c("mixed", "BHF")
   engine$model_stage <- c("single", "zi")
 
   engine$glm_families <- c(
@@ -80,8 +80,13 @@ fit_basal_model.rstanarm_spec <- function(
   }
 
   full_model_args <- c(model_args, extra_args)
+  if (spec$model_type == "linear") {
+    fit_fun = rstanarm::stan_lm
+  } else {
+    fit_fun = rstanarm::stan_glmer
+  }
   raw_model <- suppressMessages(
-    do.call(rstanarm::stan_glmer, full_model_args)
+    do.call(fit_fun, full_model_args)
   )
   return(raw_model)
 }

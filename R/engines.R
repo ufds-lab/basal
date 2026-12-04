@@ -14,7 +14,7 @@ validate_engine <- function(engine, spec) {
   if (!(is.null(spec$formula) ||
           class(spec$formula)[1] %in% engine$formula_types)) {
     stop(
-      "Cannot fit a custom model using a formula of class ",
+      "Cannot fit a model using a formula of class ",
       class(spec$formula)[1], " with engine ", name,
       ". Can only use formulae of class: ",
       paste(engine$formula_types, collapse = ","), "."
@@ -71,6 +71,7 @@ select_engine <- function(spec) {
   best_engine <- NULL
   best_engine_val <- -Inf
   for (engine in official_engines) {
+    engine = do.call(get(paste0("engine_", engine)), list())
     t <- try(validate_engine(engine, spec), silent = TRUE)
     if (!inherits(t, "try-error")) {
       if (engine$priority > best_engine_val) {
@@ -114,12 +115,17 @@ build_fh_formula.default <- function(spec, response, ...) {
 #' @noRd
 build_bhf_formula.default <- build_fh_formula.default
 
-#' Build a formula for a custom model
-#' @exportS3Method basal::build_custom_formula
+#' Build a formula for a custom mixed-effects model
+#' @exportS3Method basal::build_mixed_formula
 #' @noRd
-build_custom_formula.default <- function(spec, response, ...) {
+build_mixed_formula.default <- function(spec, response, ...) {
   return(spec$formula)
 }
+
+#' Build a formula for a custom linear model
+#' @exportS3Method basal::build_linear_formula
+#' @noRd
+build_linear_formula.default <- build_mixed_formula.default
 
 #' Default method for fitting a model; errors as a default, should not be called
 #' This might be unnecessary (with no default, ommitting an implementation

@@ -157,9 +157,9 @@ all_model_vars <- function(spec) {
       stop("Malformed specification: observed response ",
            "as a formula and as `response_name`.")
     }
-    if (!is.null(spec$default_model_data$domain_name)) {
+    if (!is.null(spec$domain_name)) {
       model_variables <- union(model_variables,
-                               list(spec$default_model_data$domain_name))
+                               list(spec$domain_name))
     }
     if (!is.null(spec$default_model_data$auxiliary_variables)) {
       model_variables <- union(model_variables,
@@ -225,10 +225,16 @@ do_parallel_settings <- function(chains, ncores, nthreads) {
   )
 }
 
-#' Generic; build a custom formula to be fit by a backend
+#' Generic; build a custom mixed-effects formula to be fit by a backend
 #' @noRd
-build_custom_formula <- function(spec, ...) {
-  UseMethod("build_custom_formula")
+build_mixed_formula <- function(spec, ...) {
+  UseMethod("build_mixed_formula")
+}
+
+#' Generic; build a linear model formula to be fit by a backend
+#' @noRd
+build_linear_formula <- function(spec, ...) {
+  UseMethod("build_linear_formula")
 }
 
 #' Generic; build a BHF formula to be fit by a backend
@@ -246,9 +252,14 @@ build_fh_formula <- function(spec, ...) {
 #' Build the formula for a model
 #' @noRd
 build_basal_formula <- function(spec, response) {
-  if (spec$model_type == "custom") {
+  if (spec$model_type == "mixed") {
     return(
-      build_custom_formula(spec = spec, response = response)
+      build_mixed_formula(spec = spec, response = response)
+    )
+  }
+  if (spec$model_type == "linear") {
+    return (
+      build_linear_formula(spec = spec,response = resposne)
     )
   }
   if (spec$model_type == "BHF") {
@@ -293,7 +304,7 @@ prepare_area_level_data <- function(
 
   # If the user specifies an area-level model and wants automatic aggregation,
   # compute HT estimators and replace the original response with the direct
-  # estimator. This applies to both preset FH models and custom area-level
+  # estimator. This applies to both preset FH models and mixed-effects area-level
   # models.
   if (is.null(spec$obs_variability)) {
     stop("Auto-aggregation not supported currently.")

@@ -144,9 +144,9 @@ big_test_estimate <- function() {
   )
 
   for (base_args in list(custom_args, manual_args)) {
-    for (model_type in c("custom", "BHF", "FH")) {
+    for (model_type in c("mixed", "BHF", "FH", "linear")) {
       args <- base_args
-      if (model_type != "custom") {
+      if (model_type != "mixed") {
         domain_name <- "county"
       } else {
         domain_name <- NULL
@@ -157,7 +157,7 @@ big_test_estimate <- function() {
         basal::transform(function(x) {x^2}, sqrt)
       )) {
         for (model_stage in c("single", "zi")) {
-          if (model_type == "custom" || model_type == "BHF") {
+          if (model_type == "mixed" || model_type == "BHF") {
             level <- "unit" # level doesn't have to be unit for custom models
           } else {
             level <- "area"
@@ -167,18 +167,21 @@ big_test_estimate <- function() {
           } else {
             thedata <- test_data
           }
-          domain_name <- if (model_type != "custom" || level == "area") {
-            "county"
+          if ((model_type != "mixed" && model_type != "linear")
+              || level == "area") {
+            domain_name <- "county"
           } else {
-            NULL
+            domain_name <- NULL
           }
           expecting_error <- FALSE
           if ((level == "area" || model_type == "FH") &&
                 model_stage == "zi") {
             expecting_error <- TRUE
-          } else if (model_type == "custom" && is.null(args$formula)) {
+          } else if ((model_type == "mixed" || model_type == "linear")
+                     && is.null(args$formula)) {
             expecting_error <- TRUE
-          } else if (model_type == "custom" && !is.null(domain_name)) {
+          } else if ((model_type == "mixed" || model_type == "linear")
+                     && !is.null(domain_name)) {
             expecting_error <- TRUE
           } else if ((model_type == "FH" || level == "area") &&
                        !is.null(transform)) {
@@ -201,7 +204,8 @@ big_test_estimate <- function() {
             )
             for (engine in list(
               basal::engine_rstanarm(),
-              basal::engine_brms()
+              basal::engine_brms(),
+              NULL
             )) {
               if (!(level %in% engine$level &&
                       model_type %in% engine$model &&

@@ -2,7 +2,7 @@
 #'
 #' @description Specify a Small Area Estimation Model
 #'
-#' @param formula Formula for a model of type \code{model = "custom"}.
+#' @param formula Formula for a model of type \code{model = "mixed"}.
 #' This should be the standard form of R mixed effect models.
 #' e.g., \code{y ~ x1 + (1 | id) + (x2 | county)}.
 #'
@@ -10,9 +10,10 @@
 #' \code{"unit"} denotes unit-level. Value \code{"area"} denotes aggregate data.
 #'
 #' @param model Character string targeting either user-defined structures or
-#' preset SAE models. Available choices include \code{"custom"}, \code{"FH"}
-#' (Fay-Herriot), and \code{"BHF"} (Battese-Harter-Fuller). Defaults to
-#' \code{"custom"}. If \code{"FH"} or \code{"BHF"} are selected,
+#' preset SAE models. Available choices include \code{"mixed"} 
+#' (mixed-effects model), \code{"FH"} (Fay-Herriot), \code{"BHF"} 
+#' (Battese-Harter-Fuller), and \code{"linear"} (linear model). Defaults to
+#' \code{"mixed"}. If \code{"FH"} or \code{"BHF"} are selected,
 #' \code{domain_name}, \code{response_name}, and \code{auxiliary_variable} may
 #' be provided for the respective parts of the model.
 #'
@@ -107,7 +108,7 @@
 specify <- function(
   formula = NULL,
   domain_name = NULL,
-  model = "custom",
+  model = "mixed",
   level = NULL,
   response_name = NULL,
   auxiliary_variables = NULL,
@@ -116,12 +117,12 @@ specify <- function(
   model_stage = "single",
   ...
 ) {
-  # If we have a custom model, the user must provide a formula and a level
-  # If we have a non-custom model, the user must specify a model (type)
+  # If we have a mixed model, the user must provide a formula and a level
+  # If we have a non-custom/mixed model, the user must specify a model (type)
   # For both, there must be response, auxiliary, and domain
   # for BHF, this is it
   # for FH, we can have obs_var
-
+  
   func_call <- match.call()
 
   dotlist <- list(...)
@@ -138,7 +139,7 @@ specify <- function(
   if (!is.null(level)) {
     level <- match.arg(level, c("area", "unit"))
   }
-  model <- match.arg(model, c("custom", "FH", "BHF"))
+  model <- match.arg(model, names(model_level_lookup))
   model_stage <- match.arg(model_stage, c("single", "zi"))
   opt_args <- list(...)
 
@@ -168,6 +169,8 @@ specify <- function(
     DRV = DRV,
     valid_spec = FALSE
   )
+  
+  spec <- deprecate_model_type(spec)
 
   if (spec$model_stage == "zi") {
     check_zi_spec_integrity(spec)

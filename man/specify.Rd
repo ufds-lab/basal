@@ -7,7 +7,7 @@
 specify(
   formula = NULL,
   domain_name = NULL,
-  model = "custom",
+  model = "mixed",
   level = NULL,
   response_name = NULL,
   auxiliary_variables = NULL,
@@ -18,7 +18,7 @@ specify(
 )
 }
 \arguments{
-\item{formula}{Formula for a model of type \code{model = "custom"}.
+\item{formula}{Formula for a model of type \code{model = "mixed"}.
 This should be the standard form of R mixed effect models.
 e.g., \code{y ~ x1 + (1 | id) + (x2 | county)}.}
 
@@ -26,9 +26,10 @@ e.g., \code{y ~ x1 + (1 | id) + (x2 | county)}.}
 the areas corresponding to random effects (e.g., \code{"county"}).}
 
 \item{model}{Character string targeting either user-defined structures or
-preset SAE models. Available choices include \code{"custom"}, \code{"FH"}
-(Fay-Herriot), and \code{"BHF"} (Battese-Harter-Fuller). Defaults to
-\code{"custom"}. If \code{"FH"} or \code{"BHF"} are selected,
+preset SAE models. Available choices include \code{"mixed"}
+(mixed-effects model), \code{"FH"} (Fay-Herriot), \code{"BHF"}
+(Battese-Harter-Fuller), and \code{"lm"} (linear model). Defaults to
+\code{"mixed"}. If \code{"FH"} or \code{"BHF"} are selected,
 \code{domain_name}, \code{response_name}, and \code{auxiliary_variable} may
 be provided for the respective parts of the model.}
 

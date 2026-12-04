@@ -147,16 +147,21 @@ prepare_estimate_domain <- function(
   }
   if (any(domain == "BASAL_INHERIT")) {
     newdomain <- infer_estimate_domain(fit)
-    if (!(newdomain %in% colnames(newdata))) {
-      stop("Domain ", domain,
-           ", inferred as the domain for estimates, is not present in newdata.")
+    if (!is.null(newdomain)) {
+      if (!(newdomain %in% colnames(newdata))) {
+        stop("Domain ", domain,
+             ", inferred as the domain for estimates, is not present in newdata.")
+      }
+      message("Assuming domain is ", newdomain, ".")
+      domain[domain == "BASAL_INHERIT"] <- newdomain
+    } else {
+      message("Producing global estimates.")
+      newdata$BASAL_OVERALL <- "0"
+      return(list(domain = "BASAL_OVERALL", newdata = newdata))
     }
-    domain[domain == "BASAL_INHERIT"] <- newdomain
-
-    message("Assuming domain is ", newdomain, ".")
   }
 
-  missing_domains <- setdiff(domain, colnames(newdata))
+  missing_domains <- setdiff(domain, c(colnames(newdata), "BASAL_OVERALL"))
   if (length(missing_domains) > 0) {
     stop(
       "Provided domain",
@@ -176,6 +181,10 @@ prepare_estimate_domain <- function(
 infer_estimate_domain <- function(fit) {
   if (!is.null(fit$spec$domain_name)) {
     return(fit$spec$domain_name)
+  }
+  
+  if (fit$spec$model_type == "linear") {
+    return (NULL)
   }
 
   if (!is.null(fit$spec$default_model_data) &&
@@ -277,19 +286,21 @@ prepare_area_prediction_data <- function(
   # the first stage has strictly fewer domains than the second stage, so
   # using the domains in fit$data below is sufficient
   estimate_domain <- infer_estimate_domain(fit)
-  missing_training_domains <- setdiff(
-    unique(newdata[[estimate_domain]]), unique(fit$data[[estimate_domain]])
-  )
-  if (length(missing_training_domains) != 0) {
-    warning(
-      "There are more values for specified domains in the population data ",
-      "than in the observed data. These cannot be reliably estimated on ",
-      "and will be removed. Missing domains: ", missing_training_domains
+  if (!is.null(estimate_domain)) {
+    missing_training_domains <- setdiff(
+      unique(newdata[[estimate_domain]]), unique(fit$data[[estimate_domain]])
     )
-    newdata <- newdata[
-      !(newdata[[estimate_domain]] %in% missing_training_domains), ,
-      drop = FALSE
-    ]
+    if (length(missing_training_domains) != 0) {
+      warning(
+        "There are more values for specified domains in the population data ",
+        "than in the observed data. These cannot be reliably estimated on ",
+        "and will be removed. Missing domains: ", missing_training_domains
+      )
+      newdata <- newdata[
+        !(newdata[[estimate_domain]] %in% missing_training_domains), ,
+        drop = FALSE
+      ]
+    }
   }
   obs_se <- ifelse(
     is.null(fit$spec$obs_variability) || is.numeric(fit$spec$obs_variability),

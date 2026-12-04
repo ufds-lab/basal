@@ -27,6 +27,11 @@ get_many_fit_args <- function() {
       } else if (!is.null(spec$DRV) && !is.null(engine) &&
                    engine$name != "brms") {
         expecting_error <- TRUE
+      } else if (
+        spec$model_type == "linear" &&
+        engine$name == "rstanarm"
+      ) {
+        expecting_error <- TRUE
       }
       return(list(
         spec = spec,

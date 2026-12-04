@@ -13,7 +13,7 @@ engine_brms <- function() {
 
   engine$formula_types <- c("formula", "brmsformula")
   engine$level <- c("unit", "area")
-  engine$model <- c("custom", "BHF", "FH")
+  engine$model <- c("mixed", "linear", "BHF", "FH")
   engine$model_stage <- c("single", "zi")
 
   engine$glm_families <- c(
@@ -67,10 +67,10 @@ build_fh_formula.brms_spec <- function(spec, response, ...) {
   return(formula)
 }
 
-#' Build a formula for a custom model
-#' @exportS3Method basal::build_custom_formula
+#' Build a formula for a custom mixed model
+#' @exportS3Method basal::build_mixed_formula
 #' @noRd
-build_custom_formula.brms_spec <- function(spec, response, ...) {
+build_mixed_formula.brms_spec <- function(spec, response, ...) {
   formula <- spec$formula
   if (!is.null(spec$DRV)) {
     formula <- brms::brmsformula(
@@ -92,6 +92,13 @@ build_custom_formula.brms_spec <- function(spec, response, ...) {
     return(formula)
   }
 }
+
+#' Build a formula for a linear model
+#' same as custom mixed model because that assumes the random effect is 
+#' specified by the user.
+#' @exportS3Method basal::build_linear_formula
+#' @noRd
+build_linear_formula.brms_spec <- build_mixed_formula.brms_spec
 
 #' Fit a BASAL model Using brms
 #' @exportS3Method basal::fit_basal_model
