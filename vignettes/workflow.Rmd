@@ -62,7 +62,7 @@ BHF_spec <- specify(
 )
 ```
 
-From this, the level of the model as well as the relationship between the response and the auxiliary variables will be well understood and unambiguous. One could also wish to specify a custom model and create the same model as above:
+From this, the level of the model as well as the relationship between the response and the auxiliary variables will be well understood and unambiguous. One could also wish to specify a custom mixed model and create the same model as above:
 
 ```{r}
 BHF_spec_manual <- specify(

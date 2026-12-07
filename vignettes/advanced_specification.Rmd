@@ -36,7 +36,7 @@ There are also several other ways to specify such a model. Certainly, this can b
 bhf <- specify(
   biomass ~ evc + ppt + (1 | evt),
   level = "unit",
-  model = "custom"
+  model = "mixed"
 )
 ```
 
@@ -51,6 +51,16 @@ bhf <- specify(
 )
 ```
 
+In addition to mixed-effects models, we also currently support linear models, with the "linear" model type:
+```{r}
+specify(
+  biomass ~ evc + ppt,
+  model = "linear",
+  level = "unit"
+)
+```
+
+many of the types of arguments possible for mixed-effects models (e.g., variable transforms, area-level models, domain specific variances, etc.) are possible for linear models as well.
 
 
 ## Variable Transformations

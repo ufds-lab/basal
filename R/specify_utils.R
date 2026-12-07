@@ -217,26 +217,18 @@ validate_single_stage_spec <- function(
            "Please provide `domain_name`.")
     }
   }
-  if (spec$model_type == "mixed") {
+  if (spec$model_type == "mixed" || spec$model_type == "linear") {
     if (is.null(spec$formula) || is.null(spec$level)) {
-      stop("Must provide a formula and level for custom mixed models.")
+      stop("Must provide a formula and level for custom ", 
+      spec$model_type, " models.")
     }
     if (!is.null(spec$domain_name)) {
       if (is.null(spec$DRV)) {
         stop(
-          "Unexpected arg: `domain_name`. If a BHF or FH model is desired, use",
-          " `model = \"BHF\"` or `model = \"FH\"`."
+          "Unexpected arg: `domain_name` with model ", spec$model_type, ". ",
+          "If a BHF or FH model is desired, use ",
+          "`model = \"BHF\"` or `model = \"FH\"`."
         )
-      }
-    }
-  } else if (spec$model_type == "linear") {
-    if (is.null(spec$formula) || is.null(spec$level)) {
-      stop("Must provide a formula and level for custom linear models.")
-    }
-    
-    if (!is.null(spec$domain_name)) {
-      if (is.null(spec$DRV)) {
-        stop("Unexpected arg: `domain_name` with model-type \"linear\".")
       }
     }
   } else {

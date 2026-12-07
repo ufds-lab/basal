@@ -45,7 +45,7 @@ oregon_sample$ppt <- oregon_sample$ppt / sd(oregon_sample$ppt)
 
 # Model Specification
 
-We propose three models: A normal BHF, a FH, and a zero-inflated BHF. The two BHFs will have a fourth-root transform to help model fitness
+We propose three models: a FH, a zero-inflated BHF, and a zero-inflated lienar model. The unit-level models will have a fourth-root transform to help model fitness
 
 ```{r}
 model_formula <- biomass ~ evc + ppt
@@ -53,14 +53,14 @@ trans <- transform(
   function(y) {y^(1/4)},
   function(y) {y^4}
 )
-BHF_spec <- specify(
-  model_formula, domain_name = "evt",
-  model = "BHF", transform = trans
-)
 FH_spec <- specify(model_formula, domain_name = "evt", model = "FH")
-ZI_spec <- specify(model_formula,
-  domain_name = "evt", model = "BHF",
+BHF_spec <- specify(
+  model_formula, domain_name = "evt", model = "BHF",
   transform = trans, model_stage = "zi"
+)
+LM_spec <- specify(
+  model_formula, model = "linear", level = "unit",
+  model_stage = "zi", transform = trans
 )
 ```
 
@@ -75,15 +75,15 @@ agg_data <- aggregate(
 
 
 ```{r}
-BHF_fit <- fit(BHF_spec, oregon_sample, verbose = FALSE)
 FH_fit <- fit(FH_spec, agg_data, verbose = FALSE)
-ZI_fit <- fit(ZI_spec, oregon_sample, verbose = FALSE)
+BHF_fit <- fit(BHF_spec, oregon_sample, verbose = FALSE)
+LM_fit <- fit(LM_spec, oregon_sample, verbose = FALSE)
 ```
 
 ```{r}
-check(BHF_fit)
 check(FH_fit)
-check(ZI_fit)
+check(BHF_fit)
+check(LM_fit)
 ```
 
 The first model has poor fitness but we proceed anyway.
@@ -108,8 +108,8 @@ FH_preds <- estimate(
   ndraws = 500,
   stat = stats
 )
-ZI_preds <- estimate(
-  ZI_fit,
+LM_preds <- estimate(
+  LM_fit,
   newdata = oregon_population,
   domain = "county",
   ndraws = 500,
@@ -125,10 +125,12 @@ comparisons <- left_join(
     suffix = c("_BHF", "_FH"),
     by = "county"
   ),
-  ZI_preds$preds,
+  LM_preds$preds,
   suffix = c("", "_ZI"),
   by = "county"
 )
+
+comparisons = comparisons[comparisons$county == "Baker",c(2,3,6,7,10,11)]
 
 head(comparisons)
 ```
