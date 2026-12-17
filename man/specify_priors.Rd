@@ -12,6 +12,10 @@ Prior specification is done on an engine-specific basis.
 For information on setting priors for a particular engine,
 the help pages for prior specification for those engines will be sufficient.}
 }
+\value{
+A list whose named members are passed to the engine-specific method for
+model fitting.
+}
 \description{
 Prior specification
 }

@@ -3,6 +3,9 @@
 #' Prior specification is done on an engine-specific basis.
 #' For information on setting priors for a particular engine,
 #' the help pages for prior specification for those engines will be sufficient.
+#' @returns
+#' A list whose named members are passed to the engine-specific method for
+#' model fitting.
 #' @export
 specify_priors <- function(...) {
   return(list(...))
@@ -117,7 +120,7 @@ get_fit_response <- function(spec, response = NULL) {
       if (!is.null(spec$second_stage_spec$formula) &&
             attr(stats::terms(spec$second_stage_spec$formula),
                  which = "response") == 0) {
-        stop("Found formula with no resposne")
+        stop("Found formula with no response")
       }
       response <- all.vars(spec$formula[[2]])[1]
     }
@@ -259,7 +262,7 @@ build_basal_formula <- function(spec, response) {
   }
   if (spec$model_type == "linear") {
     return (
-      build_linear_formula(spec = spec,response = resposne)
+      build_linear_formula(spec = spec,response = response)
     )
   }
   if (spec$model_type == "BHF") {

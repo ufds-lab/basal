@@ -36,26 +36,35 @@ response aggregated from the multi-stage model.}
 \item{...}{Unused currently.}
 }
 \value{
-An object of class \code{basal_check}.
+An object of class \code{basal_check} including
+\itemize{
+\item \code{pp_checks}: A list with posterior predictive plots for the
+\code{response} model, and optionally \code{second_stage} and \code{joined}
+models (for Zero-Inflated models).
+\item \code{convergence}: A list with markov chain convergence metrics (
+\code{neff_ratio} and \code{rhat}) for the \code{response} model, and
+optionally \code{second_stage} and \code{joined} models (for Zero-Inflated
+models).
+}
 }
 \description{
 Posterior Predictive and Regression checks from fit \code{basal} model.
 }
 \examples{
-\dontrun{
+\donttest{
 transform <- transform(
   function(y) {y^(1/3)},
   function(y) {y^3}
 )
 
-plot_spec_bhf <- specify(
+bhf <- specify(
   biomass ~ evc + ppt + (1 | evt),
   level = "unit",
   transform = transform
 )
 
-fit <- fit(plot_spec_bhf, oregon_sample)
+# fit with fewer iterations for speed
+fit <- fit(bhf, oregon_sample, iter = 100, burn_in = 50)
 check(fit)
 }
-
 }

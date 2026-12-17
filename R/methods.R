@@ -1,3 +1,6 @@
+#' Print a specified model
+#' @returns Nothing, called for side-effects
+#' @noRd
 #' @exportS3Method base::print
 print.basal_spec <- function(x, suppress_header = FALSE, ...) {
   spec <- x

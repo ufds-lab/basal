@@ -47,7 +47,7 @@ An object of type \code{basal_estimate}.
 Posterior estimation of summary statistics
 }
 \examples{
-\dontrun{
+\donttest{
 transform <- transform(
   function(y) {y^(1/3)},
   function(y) {y^3}
@@ -59,8 +59,9 @@ plot_spec_bhf <- specify(
   transform = transform
 )
 
-fit <- fit(plot_spec_bhf, oregon_sample)
-estimate(fit, oregon_population, domain_name = "county")
+# fit with fewer iterations for speed
+fit <- fit(plot_spec_bhf, oregon_sample, iter = 100, burn_in = 50)
+estimate(fit, oregon_population, domain_name = "county", ndraws = 25)
 }
 
 

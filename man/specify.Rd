@@ -28,7 +28,7 @@ the areas corresponding to random effects (e.g., \code{"county"}).}
 \item{model}{Character string targeting either user-defined structures or
 preset SAE models. Available choices include \code{"mixed"}
 (mixed-effects model), \code{"FH"} (Fay-Herriot), \code{"BHF"}
-(Battese-Harter-Fuller), and \code{"lm"} (linear model). Defaults to
+(Battese-Harter-Fuller), and \code{"linear"} (linear model). Defaults to
 \code{"mixed"}. If \code{"FH"} or \code{"BHF"} are selected,
 \code{domain_name}, \code{response_name}, and \code{auxiliary_variable} may
 be provided for the respective parts of the model.}

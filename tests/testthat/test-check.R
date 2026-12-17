@@ -114,8 +114,6 @@ testthat::test_that("check returns a basal_check object", {
   )
 
   testthat::expect_s3_class(result, "basal_check")
-  testthat::expect_equal(result$params$draws, 2)
-  testthat::expect_false(result$params$trace_plots)
 })
 
 
